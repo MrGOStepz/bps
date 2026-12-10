@@ -12,15 +12,24 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label" for="edit-staff-name">Full name</label>
-              <input id="edit-staff-name" class="form-control" formControlName="name" />
+              <input id="edit-staff-name" class="form-control" formControlName="name" required />
+              @if (form.controls.name.touched && form.controls.name.invalid) {
+                <div class="text-danger small">Full name is required.</div>
+              }
             </div>
             <div class="col-md-6">
               <label class="form-label" for="edit-staff-username">Username</label>
-              <input id="edit-staff-username" class="form-control" formControlName="username" />
+              <input id="edit-staff-username" class="form-control" formControlName="username" required />
+              @if (form.controls.username.touched && form.controls.username.invalid) {
+                <div class="text-danger small">Username is required.</div>
+              }
             </div>
             <div class="col-md-6">
               <label class="form-label" for="edit-staff-email">Email</label>
               <input id="edit-staff-email" class="form-control" type="email" formControlName="email" />
+              @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+                <div class="text-danger small">Enter a valid email address.</div>
+              }
             </div>
             <div class="col-md-6">
               <label class="form-label" for="edit-staff-phone">Phone number</label>

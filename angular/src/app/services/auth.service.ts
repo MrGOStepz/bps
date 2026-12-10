@@ -114,7 +114,14 @@ export class AuthService {
       this.expiryTimer = null;
     }
     try {
-      const payload = JSON.parse(atob(token.split('.')[1])) as { exp?: number };
+      const payloadPart = token.split('.')[1];
+      if (!payloadPart) {
+        this.clearSession();
+        return;
+      }
+      const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+      const paddedBase64 = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+      const payload = JSON.parse(atob(paddedBase64)) as { exp?: number };
       if (!payload.exp || !Number.isFinite(payload.exp)) {
         this.clearSession();
         return;

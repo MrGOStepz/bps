@@ -104,9 +104,8 @@ public class StaffController {
         if (request == null || request.getUsername() == null || request.getUsername().isBlank()) {
             return ResponseEntity.badRequest().body("Username is required");
         }
-        if (request.getName() == null || request.getName().isBlank()
-                || request.getEmail() == null || request.getEmail().isBlank()) {
-            return ResponseEntity.badRequest().body("Name and email are required");
+        if (request.getName() == null || request.getName().isBlank()) {
+            return ResponseEntity.badRequest().body("Name is required");
         }
         if (request.getRole() == null || !ROLES.contains(request.getRole())) {
             return ResponseEntity.badRequest().body("A valid role is required");
@@ -117,11 +116,12 @@ public class StaffController {
             return ResponseEntity.badRequest().body("Status must be active or inactive");
         }
         String username = request.getUsername().trim();
-        String email = request.getEmail().trim();
+        String email = request.getEmail() == null || request.getEmail().isBlank()
+                ? null : request.getEmail().trim();
         if (staffRepository.existsByUsernameIgnoreCaseAndStaffIdNot(username, id)) {
             return ResponseEntity.badRequest().body("Username is already in use");
         }
-        if (staffRepository.existsByEmailIgnoreCaseAndStaffIdNot(email, id)) {
+        if (email != null && staffRepository.existsByEmailIgnoreCaseAndStaffIdNot(email, id)) {
             return ResponseEntity.badRequest().body("Email is already in use");
         }
         return staffRepository.findById(id).map(existing -> {
@@ -130,7 +130,8 @@ public class StaffController {
             existing.setUsername(username);
             existing.setRole(request.getRole());
             existing.setEmail(email);
-            existing.setPhoneNumber(request.getPhoneNumber());
+            existing.setPhoneNumber(request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()
+                    ? null : request.getPhoneNumber().trim());
             existing.setStatus(request.getStatus().toLowerCase(Locale.ROOT));
             Staff saved = staffRepository.save(existing);
             logStatusChange(saved, previousStatus, saved.getStatus());

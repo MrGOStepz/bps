@@ -22,7 +22,7 @@ export class StaffEditPage implements OnInit {
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
     username: ['', [Validators.required, Validators.maxLength(255)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
+    email: ['', [Validators.email, Validators.maxLength(255)]],
     phoneNumber: ['', [Validators.maxLength(50)]],
     role: ['STAFF' as 'ADMIN' | 'SALE' | 'STAFF' | 'DELIVERY', Validators.required],
     status: ['active' as 'active' | 'inactive', Validators.required]
@@ -57,8 +57,12 @@ export class StaffEditPage implements OnInit {
 
   save(): void {
     const user = this.staff();
-    if (!user || this.form.invalid || this.loading()) {
+    if (!user || this.loading()) {
+      return;
+    }
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.error.set('Please correct the highlighted fields before saving.');
       return;
     }
     this.loading.set(true);
@@ -70,9 +74,31 @@ export class StaffEditPage implements OnInit {
       },
       error: (error: unknown) => {
         this.loading.set(false);
-        const message = error instanceof HttpErrorResponse ? error.error?.message : null;
-        this.error.set(typeof message === 'string' ? message : 'Unable to update staff account.');
+        this.error.set(this.errorMessage(error));
       }
     });
+  }
+
+  private errorMessage(error: unknown): string {
+    if (!(error instanceof HttpErrorResponse)) {
+      return 'Unable to update staff account. Please try again.';
+    }
+    if (typeof error.error === 'string' && error.error.trim()) {
+      return error.error;
+    }
+    const message = error.error?.message;
+    if (typeof message === 'string' && message.trim()) {
+      return message;
+    }
+    if (error.status === 401 || error.status === 403) {
+      return 'Your session is not authorized to update staff. Sign in again as an administrator.';
+    }
+    if (error.status === 404) {
+      return 'This staff account no longer exists. Return to the staff list and refresh.';
+    }
+    if (error.status === 0) {
+      return 'The server could not be reached. Check your connection and try again.';
+    }
+    return 'Unable to update staff account. Please try again.';
   }
 }
