@@ -9,7 +9,14 @@ import java.util.Optional;
 @Repository
 public interface StaffRepository extends JpaRepository<Staff, Integer> {
 
-    Optional<Staff> findFirstByPassword(String password);
+    Optional<Staff> findByUsernameIgnoreCase(String username);
+
+    boolean existsByUsernameIgnoreCase(String username);
+
+    boolean existsByUsernameIgnoreCaseAndStaffIdNot(String username, Integer staffId);
+
+    java.util.List<Staff> findByUsernameContainingIgnoreCaseOrNameContainingIgnoreCase(
+            String username, String name);
 
     long countByRole(String role);
 }

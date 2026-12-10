@@ -5,6 +5,25 @@ export interface LoginResponse {
   role: Role | null;
   name: string | null;
   message: string;
+  token: string | null;
+}
+
+export interface Staff {
+  staffId: number;
+  name: string | null;
+  username: string;
+  role: Role;
+  email: string | null;
+  phoneNumber: string | null;
+  status: 'active' | 'inactive';
+  createdDate: string | null;
+  updatedDate: string | null;
+}
+
+export interface ResetPasswordResponse {
+  success: boolean;
+  message: string;
+  temporaryPassword: string | null;
 }
 
 export interface Customer {

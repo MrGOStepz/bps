@@ -4,10 +4,25 @@
       <div class="text-center mb-4">
         <i class="bi bi-box-seam fs-1 text-primary"></i>
         <h4 class="mt-2 mb-0">BPS Web Service</h4>
-        <small class="text-muted">Enter your password to continue</small>
+        <small class="text-muted">Sign in to continue</small>
       </div>
 
       <form (ngSubmit)="submit()">
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            class="form-control form-control-lg"
+            placeholder="Username"
+            [ngModel]="username()"
+            (ngModelChange)="username.set($event)"
+            name="username"
+            autocomplete="username"
+            required
+            [disabled]="loading()"
+          />
+        </div>
         <div class="mb-3">
           <label class="form-label" for="password">Password</label>
           <input
@@ -20,6 +35,7 @@
             name="password"
             autocomplete="current-password"
             required
+            [disabled]="loading()"
           />
         </div>
 
@@ -32,6 +48,14 @@
             <span class="spinner-border spinner-border-sm me-2"></span>
           }
           Login
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-lg w-100 mt-2"
+          [disabled]="loading()"
+          (click)="guestLogin()"
+        >
+          Guest Login
         </button>
       </form>
     </div>

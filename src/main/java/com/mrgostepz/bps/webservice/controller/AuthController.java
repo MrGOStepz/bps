@@ -3,8 +3,8 @@ package com.mrgostepz.bps.webservice.controller;
 import com.mrgostepz.bps.webservice.dto.LoginRequest;
 import com.mrgostepz.bps.webservice.dto.LoginResponse;
 import com.mrgostepz.bps.webservice.service.AuthService;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,14 +21,21 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request, HttpSession session) {
+    public ResponseEntity<LoginResponse> login(@RequestBody(required = false) LoginRequest request) {
         LoginResponse response = authService.login(request);
-        if (response.isSuccess()) {
-            // Store role in session for use in protected endpoints
-            session.setAttribute("role", response.getRole());
-            session.setAttribute("name", response.getName());
-            return ResponseEntity.ok(response);
+        return response.isSuccess() ? ResponseEntity.ok(response) : ResponseEntity.status(401).body(response);
+    }
+
+    @PostMapping("/guest")
+    public LoginResponse guestLogin() {
+        return authService.guestLogin();
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            authService.logout(authorization.substring(7));
         }
-        return ResponseEntity.status(401).body(response);
+        return ResponseEntity.noContent().build();
     }
 }

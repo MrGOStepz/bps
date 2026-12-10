@@ -6,25 +6,27 @@ import { FormPage } from './pages/form/form';
 import { History } from './pages/history/history';
 import { CustomerPage } from './pages/customer/customer';
 import { OrderEditPage } from './pages/order-edit/order-edit-page';
-import { pageGuard } from './guards/auth.guard';
+import { authGuard, loginPageGuard } from './guards/auth.guard';
+import { roleGuard } from './guards/role.guard';
+import { ResetPasswordPage } from './pages/admin/reset-password/reset-password';
+import { AddStaffPage } from './pages/admin/add-staff/add-staff';
 
 export const routes: Routes = [
-  { path: 'login', component: Login },
-  // { path: 'dashboard', component: Dashboard },
-  // { path: 'form', component: FormPage },
-  // { path: 'history', component: History },
-  // { path: 'customer', component: CustomerPage },
+  { path: 'login', component: Login, canActivate: [loginPageGuard] },
   {
     path: '',
     component: Shell,
+    canActivate: [authGuard],
     children: [
-      { path: 'dashboard', component: Dashboard },
-      { path: 'form', component: FormPage, canActivate: [pageGuard('form')] },
-      { path: 'history', component: History, canActivate: [pageGuard('history')] },
-      { path: 'customers', component: CustomerPage, canActivate: [pageGuard('customer')] },
-      { path: 'orders/:id/edit', component: OrderEditPage, canActivate: [pageGuard('form')] },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+      { path: 'dashboard', component: Dashboard, canActivate: [roleGuard], data: { page: 'dashboard' } },
+      { path: 'form', component: FormPage, canActivate: [roleGuard], data: { page: 'form' } },
+      { path: 'history', component: History, canActivate: [roleGuard], data: { page: 'history' } },
+      { path: 'customers', component: CustomerPage, canActivate: [roleGuard], data: { page: 'customer' } },
+      { path: 'admin/reset-password', component: ResetPasswordPage, canActivate: [roleGuard], data: { page: 'reset-password' } },
+      { path: 'admin/staff/new', component: AddStaffPage, canActivate: [roleGuard], data: { page: 'add-staff' } },
+      { path: 'orders/:id/edit', component: OrderEditPage, canActivate: [roleGuard], data: { page: 'form' } },
+      { path: '', redirectTo: 'login', pathMatch: 'full' }
     ]
   },
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: 'login' }
 ];

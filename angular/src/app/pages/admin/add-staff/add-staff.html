@@ -1,0 +1,133 @@
+<div class="container">
+  <div class="mb-3">
+    <h1 class="h3 mb-1">Add New Staff</h1>
+    <p class="text-muted mb-0">Create a staff account and assign its role.</p>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  }
+
+  <div class="card">
+    <div class="card-body">
+      <form #staffForm="ngForm" (ngSubmit)="create()">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="staff-name">Name</label>
+            <input
+              id="staff-name"
+              class="form-control"
+              type="text"
+              name="name"
+              autocomplete="name"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+              required
+              maxlength="255"
+              [disabled]="loading()"
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="staff-username">Username</label>
+            <input
+              id="staff-username"
+              class="form-control"
+              type="text"
+              name="username"
+              autocomplete="username"
+              [ngModel]="username()"
+              (ngModelChange)="username.set($event)"
+              required
+              maxlength="255"
+              [disabled]="loading()"
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="staff-password">Password</label>
+            <input
+              id="staff-password"
+              class="form-control"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+              required
+              minlength="4"
+              [disabled]="loading()"
+            />
+            <div class="form-text">Must be at least 4 characters.</div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="staff-role">Role</label>
+            <select
+              id="staff-role"
+              class="form-select"
+              name="role"
+              [ngModel]="role()"
+              (ngModelChange)="role.set($event)"
+              [disabled]="loading()"
+            >
+              <option value="ADMIN">ADMIN</option>
+              <option value="SALE">SALE</option>
+              <option value="STAFF">STAFF</option>
+              <option value="DELIVERY">DELIVERY</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="staff-status">Status</label>
+            <select
+              id="staff-status"
+              class="form-select"
+              name="status"
+              [ngModel]="status()"
+              (ngModelChange)="status.set($event)"
+              [disabled]="loading()"
+            >
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="staff-email">Email</label>
+            <input
+              id="staff-email"
+              class="form-control"
+              type="email"
+              name="email"
+              autocomplete="email"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              maxlength="255"
+              [disabled]="loading()"
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="staff-phone">Phone number</label>
+            <input
+              id="staff-phone"
+              class="form-control"
+              type="tel"
+              name="phoneNumber"
+              autocomplete="tel"
+              [ngModel]="phoneNumber()"
+              (ngModelChange)="phoneNumber.set($event)"
+              maxlength="50"
+              [disabled]="loading()"
+            />
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-primary" type="submit" [disabled]="staffForm.invalid || loading()">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Create Staff
+          </button>
+          <a class="btn btn-outline-secondary" routerLink="/admin/reset-password">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -31,6 +31,18 @@
             <a class="nav-link" routerLink="/customers" routerLinkActive="active">Customers</a>
           </li>
         }
+        @if (auth.canAccess('reset-password')) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/reset-password" routerLinkActive="active">
+              Reset Password Management
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/staff/new" routerLinkActive="active">
+              Add Staff
+            </a>
+          </li>
+        }
       </ul>
       <div class="d-flex align-items-center text-white">
         <span class="me-3"
