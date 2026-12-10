@@ -6,7 +6,6 @@ export type ProtectedPage =
   | 'dashboard'
   | 'history'
   | 'customer'
-  | 'reset-password'
   | 'add-staff'
   | 'staff-management';
 
@@ -24,7 +23,6 @@ export class RoleService {
         return role === 'SALE';
       case 'customer':
         return role === 'SALE';
-      case 'reset-password':
       case 'add-staff':
       case 'staff-management':
         return false;

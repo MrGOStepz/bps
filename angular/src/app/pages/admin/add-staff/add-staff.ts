@@ -44,7 +44,7 @@ export class AddStaffPage {
     this.userService.createStaff(request).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigate(['/admin/reset-password']);
+        void this.router.navigate(['/admin/staff']);
       },
       error: (error: unknown) => {
         this.loading.set(false);

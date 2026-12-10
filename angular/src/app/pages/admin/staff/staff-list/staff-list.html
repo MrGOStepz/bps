@@ -16,6 +16,49 @@
     <div class="alert alert-success" role="status">{{ notice() }}</div>
   }
 
+  @if (selectedStaff(); as user) {
+    <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true"
+      (keydown.escape)="closeResetPassword()" (click)="closeResetPassword()">
+      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5">Reset password</h2>
+            <button type="button" class="btn-close" aria-label="Close"
+              (click)="closeResetPassword()" [disabled]="loading()"></button>
+          </div>
+          <div class="modal-body">
+            <p>Set a new password for <strong>{{ user.name || user.username }}</strong> (@{{ user.username }}).</p>
+            @if (modalError()) {
+              <div class="alert alert-danger py-2">{{ modalError() }}</div>
+            }
+            <div class="mb-3">
+              <label class="form-label" for="new-password">New password</label>
+              <input id="new-password" class="form-control" type="password" autocomplete="new-password"
+                minlength="4" [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event); modalError.set(null)"
+                [disabled]="loading()" />
+            </div>
+            <div>
+              <label class="form-label" for="confirm-password">Confirm password</label>
+              <input id="confirm-password" class="form-control" type="password" autocomplete="new-password"
+                [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event); modalError.set(null)"
+                (keyup.enter)="resetPassword()" [disabled]="loading()" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary"
+              (click)="closeResetPassword()" [disabled]="loading()">Cancel</button>
+            <button type="button" class="btn btn-danger"
+              (click)="resetPassword()" [disabled]="loading() || !newPassword() || !confirmPassword()">
+              @if (loading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+              Reset password
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop show"></div>
+  }
+
   <div class="input-group mb-3" style="max-width: 440px">
     <input
       class="form-control"
@@ -68,8 +111,8 @@
                   (click)="toggleStatus(user)" [disabled]="loading()">
                   {{ user.status === 'active' ? 'Disable' : 'Enable' }}
                 </button>
-                <a class="btn btn-sm btn-outline-danger" routerLink="/admin/reset-password"
-                  [queryParams]="{ staffId: user.staffId }">Reset password</a>
+                <button class="btn btn-sm btn-outline-danger" type="button"
+                  (click)="openResetPassword(user)" [disabled]="loading()">Reset password</button>
               </td>
             </tr>
           } @empty {

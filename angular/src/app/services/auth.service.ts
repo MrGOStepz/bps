@@ -86,7 +86,7 @@ export class AuthService {
   }
 
   canAccess(
-    page: 'form' | 'dashboard' | 'history' | 'customer' | 'reset-password' | 'add-staff' | 'staff-management'
+    page: 'form' | 'dashboard' | 'history' | 'customer' | 'add-staff' | 'staff-management'
   ): boolean {
     return this.roleService.canAccess(this.role(), page);
   }

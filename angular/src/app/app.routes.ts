@@ -8,7 +8,6 @@ import { CustomerPage } from './pages/customer/customer';
 import { OrderEditPage } from './pages/order-edit/order-edit-page';
 import { authGuard, loginPageGuard } from './guards/auth.guard';
 import { roleGuard } from './guards/role.guard';
-import { ResetPasswordPage } from './pages/admin/reset-password/reset-password';
 import { StaffListPage } from './pages/admin/staff/staff-list/staff-list';
 import { StaffCreatePage } from './pages/admin/staff/staff-create/staff-create';
 import { StaffEditPage } from './pages/admin/staff/staff-edit/staff-edit';
@@ -28,7 +27,6 @@ export const routes: Routes = [
       { path: 'admin/staff', component: StaffListPage, canActivate: [adminGuard] },
       { path: 'admin/staff/new', component: StaffCreatePage, canActivate: [adminGuard] },
       { path: 'admin/staff/:id/edit', component: StaffEditPage, canActivate: [adminGuard] },
-      { path: 'admin/reset-password', component: ResetPasswordPage, canActivate: [adminGuard] },
       { path: 'orders/:id/edit', component: OrderEditPage, canActivate: [roleGuard], data: { page: 'form' } },
       { path: '', redirectTo: 'login', pathMatch: 'full' }
     ]
