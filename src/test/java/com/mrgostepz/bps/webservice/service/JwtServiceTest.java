@@ -3,6 +3,8 @@ package com.mrgostepz.bps.webservice.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,5 +31,18 @@ class JwtServiceTest {
 
         jwtService.revoke(token);
         assertFalse(jwtService.validate(token).isPresent());
+    }
+
+    @Test
+    void rememberMeIssuesLongerLivedToken() {
+        var standardExpiry = jwtService.validate(jwtService.issue("staff-user", "STAFF", "Staff User"))
+                .orElseThrow().expiresAt();
+        var rememberMeExpiry = jwtService.validate(
+                jwtService.issue("staff-user", "STAFF", "Staff User", true))
+                .orElseThrow().expiresAt();
+
+        Duration extension = Duration.between(standardExpiry, rememberMeExpiry);
+        assertTrue(extension.compareTo(Duration.ofDays(29)) > 0);
+        assertTrue(extension.compareTo(Duration.ofDays(30)) < 0);
     }
 }

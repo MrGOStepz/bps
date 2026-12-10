@@ -16,6 +16,7 @@ export class Login {
 
   username = signal('');
   password = signal('');
+  rememberMe = signal(false);
   error = signal<string | null>(null);
   loading = signal(false);
 
@@ -26,7 +27,7 @@ export class Login {
     }
     this.error.set(null);
     this.loading.set(true);
-    this.auth.login(this.username().trim(), this.password()).subscribe({
+    this.auth.login(this.username().trim(), this.password(), this.rememberMe()).subscribe({
       next: (res) => {
         this.loading.set(false);
         if (res.success && res.token) {
