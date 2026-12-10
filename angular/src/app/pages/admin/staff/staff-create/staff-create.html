@@ -22,14 +22,14 @@
             }
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="staff-email">Email</label>
+            <label class="form-label" for="staff-email">Email <span class="text-muted">(optional)</span></label>
             <input id="staff-email" class="form-control" type="email" formControlName="email" autocomplete="email" />
-            @if (form.controls.email.touched && form.controls.email.invalid) {
+            @if (form.controls.email.touched && form.controls.email.hasError('email')) {
               <div class="text-danger small">Enter a valid email address.</div>
             }
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="staff-phone">Phone number</label>
+            <label class="form-label" for="staff-phone">Phone number <span class="text-muted">(optional)</span></label>
             <input id="staff-phone" class="form-control" type="tel" formControlName="phoneNumber" autocomplete="tel" />
           </div>
           <div class="col-md-4">

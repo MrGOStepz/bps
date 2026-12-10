@@ -64,9 +64,8 @@ public class StaffController {
     public ResponseEntity<?> create(@RequestBody StaffCreateRequest request) {
         if (request == null || request.getName() == null || request.getName().isBlank()
                 || request.getUsername() == null || request.getUsername().isBlank()
-                || request.getEmail() == null || request.getEmail().isBlank()
                 || request.getPassword() == null || request.getPassword().isBlank()) {
-            return ResponseEntity.badRequest().body("Name, username, email, and password are required");
+            return ResponseEntity.badRequest().body("Name, username, and password are required");
         }
         if (request.getPassword().length() < 4) {
             return ResponseEntity.badRequest().body("Password must be at least 4 characters");
@@ -83,8 +82,9 @@ public class StaffController {
         if (staffRepository.existsByUsernameIgnoreCase(username)) {
             return ResponseEntity.badRequest().body("Username is already in use");
         }
-        String email = request.getEmail().trim();
-        if (staffRepository.existsByEmailIgnoreCase(email)) {
+        String email = request.getEmail() == null || request.getEmail().isBlank()
+                ? null : request.getEmail().trim();
+        if (email != null && staffRepository.existsByEmailIgnoreCase(email)) {
             return ResponseEntity.badRequest().body("Email is already in use");
         }
         Staff staff = new Staff();
@@ -93,7 +93,8 @@ public class StaffController {
         staff.setPassword(passwordEncoder.encode(request.getPassword()));
         staff.setRole(request.getRole());
         staff.setEmail(email);
-        staff.setPhoneNumber(request.getPhoneNumber());
+        staff.setPhoneNumber(request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()
+                ? null : request.getPhoneNumber().trim());
         staff.setStatus(request.getStatus() == null || request.getStatus().isBlank()
                 ? "active" : request.getStatus().toLowerCase(Locale.ROOT));
         return ResponseEntity.ok(StaffResponse.from(staffRepository.save(staff)));
@@ -129,9 +130,12 @@ public class StaffController {
             existing.setName(request.getName());
             existing.setUsername(username);
             existing.setRole(request.getRole());
-            existing.setEmail(email);
-            existing.setPhoneNumber(request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()
-                    ? null : request.getPhoneNumber().trim());
+            if (email != null) {
+                existing.setEmail(email);
+            }
+            if (request.getPhoneNumber() != null && !request.getPhoneNumber().isBlank()) {
+                existing.setPhoneNumber(request.getPhoneNumber().trim());
+            }
             existing.setStatus(request.getStatus().toLowerCase(Locale.ROOT));
             Staff saved = staffRepository.save(existing);
             logStatusChange(saved, previousStatus, saved.getStatus());

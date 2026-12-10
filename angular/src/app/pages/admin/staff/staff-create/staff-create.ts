@@ -19,7 +19,7 @@ export class StaffCreatePage {
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
     username: ['', [Validators.required, Validators.maxLength(255)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
+    email: ['', [Validators.email, Validators.maxLength(255)]],
     phoneNumber: ['', [Validators.maxLength(50)]],
     role: ['STAFF' as 'ADMIN' | 'SALE' | 'STAFF' | 'DELIVERY', Validators.required],
     status: ['active' as 'active' | 'inactive', Validators.required],
