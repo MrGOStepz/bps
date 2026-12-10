@@ -13,4 +13,6 @@ public class LoginResponse {
     private String name;
     private String message;
     private String token;
+    private String username;
+    private String status;
 }

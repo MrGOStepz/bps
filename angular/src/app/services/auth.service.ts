@@ -45,7 +45,7 @@ export class AuthService {
     return this.http.post<LoginResponse>('/api/auth/login', { username, password }).pipe(
       tap((res) => {
         if (res.success && res.role && res.token) {
-          this.setSession({ role: res.role, name: res.name, username, token: res.token }, true);
+          this.setSession({ role: res.role, name: res.name, username: res.username ?? username, token: res.token }, true);
         }
       })
     );
@@ -86,7 +86,7 @@ export class AuthService {
   }
 
   canAccess(
-    page: 'form' | 'dashboard' | 'history' | 'customer' | 'reset-password' | 'add-staff'
+    page: 'form' | 'dashboard' | 'history' | 'customer' | 'reset-password' | 'add-staff' | 'staff-management'
   ): boolean {
     return this.roleService.canAccess(this.role(), page);
   }

@@ -5,6 +5,13 @@
   </button>
 </div>
 
+@if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+}
+@if (notice()) {
+  <div class="alert alert-success" role="status">{{ notice() }}</div>
+}
+
 <div class="input-group mb-3" style="max-width: 360px">
   <input
     class="form-control"
@@ -12,7 +19,10 @@
     [ngModel]="search()"
     (ngModelChange)="search.set($event)"
   />
-  <button class="btn btn-outline-secondary" (click)="load()"><i class="bi bi-search"></i></button>
+  <button class="btn btn-outline-secondary" (click)="load()" [disabled]="loading()">
+    @if (loading()) { <span class="spinner-border spinner-border-sm"></span> }
+    @else { <i class="bi bi-search"></i> }
+  </button>
 </div>
 
 <div class="card shadow-sm">
@@ -40,9 +50,11 @@
               <button class="btn btn-sm btn-outline-primary me-1" (click)="startEdit(c)">
                 <i class="bi bi-pencil"></i>
               </button>
-              <button class="btn btn-sm btn-outline-danger" (click)="remove(c)">
-                <i class="bi bi-trash"></i>
-              </button>
+              @if (auth.role() === 'ADMIN') {
+                <button class="btn btn-sm btn-outline-danger" (click)="remove(c)" [disabled]="loading()">
+                  <i class="bi bi-trash"></i>
+                </button>
+              }
             </td>
           </tr>
         } @empty {
@@ -97,9 +109,15 @@
             />
           </div>
         </div>
+        @if (error()) {
+          <div class="alert alert-danger mx-3 mb-0" role="alert">{{ error() }}</div>
+        }
         <div class="modal-footer">
           <button class="btn btn-secondary" (click)="cancel()">Cancel</button>
-          <button class="btn btn-primary" (click)="save()">Save</button>
+          <button class="btn btn-primary" (click)="save()" [disabled]="loading()">
+            @if (loading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+            Save
+          </button>
         </div>
       </div>
     </div>

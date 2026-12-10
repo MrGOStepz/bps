@@ -6,6 +6,8 @@ export interface LoginResponse {
   name: string | null;
   message: string;
   token: string | null;
+  username?: string | null;
+  status?: 'active' | 'inactive' | null;
 }
 
 export interface Staff {

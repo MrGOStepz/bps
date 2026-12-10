@@ -1,0 +1,56 @@
+<div class="container">
+  <h1 class="h3 mb-3">Edit Staff</h1>
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  }
+  @if (loading() && !staff()) {
+    <div class="text-muted">Loading staff account...</div>
+  } @else if (staff(); as user) {
+    <div class="card">
+      <div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="edit-staff-name">Full name</label>
+              <input id="edit-staff-name" class="form-control" formControlName="name" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="edit-staff-username">Username</label>
+              <input id="edit-staff-username" class="form-control" formControlName="username" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="edit-staff-email">Email</label>
+              <input id="edit-staff-email" class="form-control" type="email" formControlName="email" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="edit-staff-phone">Phone number</label>
+              <input id="edit-staff-phone" class="form-control" type="tel" formControlName="phoneNumber" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="edit-staff-role">Role</label>
+              <select id="edit-staff-role" class="form-select" formControlName="role">
+                <option value="ADMIN">ADMIN</option><option value="SALE">SALE</option>
+                <option value="STAFF">STAFF</option><option value="DELIVERY">DELIVERY</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="edit-staff-status">Status</label>
+              <select id="edit-staff-status" class="form-select" formControlName="status">
+                <option value="active">Active</option><option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-muted mt-3 mb-0">Created {{ user.createdDate || '-' }} · Updated {{ user.updatedDate || '-' }}</p>
+          <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit" [disabled]="loading()">
+              @if (loading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+              Save changes
+            </button>
+            <a class="btn btn-outline-secondary" routerLink="/admin/staff">Cancel</a>
+            <a class="btn btn-outline-danger ms-auto" routerLink="/admin/reset-password">Reset password</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

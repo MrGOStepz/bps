@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -20,6 +21,7 @@ export class Login {
 
   submit(): void {
     if (!this.username().trim() || !this.password()) {
+      this.error.set('Enter both your username and password.');
       return;
     }
     this.error.set(null);
@@ -33,9 +35,14 @@ export class Login {
           this.error.set('Invalid username or password');
         }
       },
-      error: () => {
+      error: (error: unknown) => {
         this.loading.set(false);
-        this.error.set('Invalid username or password');
+        const responseMessage = error instanceof HttpErrorResponse
+          ? error.error?.message
+          : null;
+        this.error.set(typeof responseMessage === 'string'
+          ? responseMessage
+          : 'Unable to sign in. Please check your credentials and try again.');
       }
     });
   }

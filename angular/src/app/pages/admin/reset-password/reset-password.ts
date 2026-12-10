@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute } from '@angular/router';
 import { Staff } from '../../../models/models';
 import { UserService } from '../../../services/user.service';
 
@@ -11,6 +12,8 @@ import { UserService } from '../../../services/user.service';
 })
 export class ResetPasswordPage implements OnInit {
   private userService = inject(UserService);
+  private route = inject(ActivatedRoute);
+  private selectedFromRoute = false;
 
   readonly staff = signal<Staff[]>([]);
   readonly search = signal('');
@@ -33,6 +36,14 @@ export class ResetPasswordPage implements OnInit {
       next: (staff) => {
         this.staff.set(staff);
         this.loading.set(false);
+        const staffId = Number(this.route.snapshot.queryParamMap.get('staffId'));
+        if (!this.selectedFromRoute && Number.isInteger(staffId) && staffId > 0) {
+          const selected = staff.find((user) => user.staffId === staffId);
+          if (selected) {
+            this.selectedFromRoute = true;
+            this.resetPassword(selected);
+          }
+        }
       },
       error: () => {
         this.loading.set(false);

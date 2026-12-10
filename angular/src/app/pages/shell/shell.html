@@ -31,15 +31,15 @@
             <a class="nav-link" routerLink="/customers" routerLinkActive="active">Customers</a>
           </li>
         }
-        @if (auth.canAccess('reset-password')) {
+        @if (auth.role() === 'ADMIN') {
           <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/reset-password" routerLinkActive="active">
-              Reset Password Management
+            <a class="nav-link" routerLink="/admin/staff" routerLinkActive="active">
+              Staff Management
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/staff/new" routerLinkActive="active">
-              Add Staff
+            <a class="nav-link" routerLink="/admin/reset-password" routerLinkActive="active">
+              Reset Password Management
             </a>
           </li>
         }

@@ -7,7 +7,8 @@ export type ProtectedPage =
   | 'history'
   | 'customer'
   | 'reset-password'
-  | 'add-staff';
+  | 'add-staff'
+  | 'staff-management';
 
 @Injectable({ providedIn: 'root' })
 export class RoleService {
@@ -22,8 +23,10 @@ export class RoleService {
       case 'history':
         return role === 'SALE';
       case 'customer':
+        return role === 'SALE';
       case 'reset-password':
       case 'add-staff':
+      case 'staff-management':
         return false;
     }
   }

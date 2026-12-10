@@ -9,7 +9,10 @@ import { OrderEditPage } from './pages/order-edit/order-edit-page';
 import { authGuard, loginPageGuard } from './guards/auth.guard';
 import { roleGuard } from './guards/role.guard';
 import { ResetPasswordPage } from './pages/admin/reset-password/reset-password';
-import { AddStaffPage } from './pages/admin/add-staff/add-staff';
+import { StaffListPage } from './pages/admin/staff/staff-list/staff-list';
+import { StaffCreatePage } from './pages/admin/staff/staff-create/staff-create';
+import { StaffEditPage } from './pages/admin/staff/staff-edit/staff-edit';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [loginPageGuard] },
@@ -22,8 +25,10 @@ export const routes: Routes = [
       { path: 'form', component: FormPage, canActivate: [roleGuard], data: { page: 'form' } },
       { path: 'history', component: History, canActivate: [roleGuard], data: { page: 'history' } },
       { path: 'customers', component: CustomerPage, canActivate: [roleGuard], data: { page: 'customer' } },
-      { path: 'admin/reset-password', component: ResetPasswordPage, canActivate: [roleGuard], data: { page: 'reset-password' } },
-      { path: 'admin/staff/new', component: AddStaffPage, canActivate: [roleGuard], data: { page: 'add-staff' } },
+      { path: 'admin/staff', component: StaffListPage, canActivate: [adminGuard] },
+      { path: 'admin/staff/new', component: StaffCreatePage, canActivate: [adminGuard] },
+      { path: 'admin/staff/:id/edit', component: StaffEditPage, canActivate: [adminGuard] },
+      { path: 'admin/reset-password', component: ResetPasswordPage, canActivate: [adminGuard] },
       { path: 'orders/:id/edit', component: OrderEditPage, canActivate: [roleGuard], data: { page: 'form' } },
       { path: '', redirectTo: 'login', pathMatch: 'full' }
     ]

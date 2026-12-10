@@ -4,13 +4,19 @@ import com.mrgostepz.bps.webservice.dto.ResetPasswordRequest;
 import com.mrgostepz.bps.webservice.dto.ResetPasswordResponse;
 import com.mrgostepz.bps.webservice.dto.StaffCreateRequest;
 import com.mrgostepz.bps.webservice.dto.StaffResponse;
+import com.mrgostepz.bps.webservice.dto.StaffStatusRequest;
 import com.mrgostepz.bps.webservice.dto.StaffUpdateRequest;
 import com.mrgostepz.bps.webservice.model.Staff;
 import com.mrgostepz.bps.webservice.repository.StaffRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,6 +33,7 @@ import java.util.Set;
 @RequestMapping("/api/staff")
 public class StaffController {
 
+    private static final Logger logger = LoggerFactory.getLogger(StaffController.class);
     private static final Set<String> ROLES = Set.of("ADMIN", "SALE", "STAFF", "DELIVERY");
     private static final char[] PASSWORD_CHARS =
             "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%".toCharArray();
@@ -57,8 +64,9 @@ public class StaffController {
     public ResponseEntity<?> create(@RequestBody StaffCreateRequest request) {
         if (request == null || request.getName() == null || request.getName().isBlank()
                 || request.getUsername() == null || request.getUsername().isBlank()
+                || request.getEmail() == null || request.getEmail().isBlank()
                 || request.getPassword() == null || request.getPassword().isBlank()) {
-            return ResponseEntity.badRequest().body("Name, username, and password are required");
+            return ResponseEntity.badRequest().body("Name, username, email, and password are required");
         }
         if (request.getPassword().length() < 4) {
             return ResponseEntity.badRequest().body("Password must be at least 4 characters");
@@ -75,12 +83,16 @@ public class StaffController {
         if (staffRepository.existsByUsernameIgnoreCase(username)) {
             return ResponseEntity.badRequest().body("Username is already in use");
         }
+        String email = request.getEmail().trim();
+        if (staffRepository.existsByEmailIgnoreCase(email)) {
+            return ResponseEntity.badRequest().body("Email is already in use");
+        }
         Staff staff = new Staff();
         staff.setName(request.getName().trim());
         staff.setUsername(username);
         staff.setPassword(passwordEncoder.encode(request.getPassword()));
         staff.setRole(request.getRole());
-        staff.setEmail(request.getEmail());
+        staff.setEmail(email);
         staff.setPhoneNumber(request.getPhoneNumber());
         staff.setStatus(request.getStatus() == null || request.getStatus().isBlank()
                 ? "active" : request.getStatus().toLowerCase(Locale.ROOT));
@@ -92,6 +104,10 @@ public class StaffController {
         if (request == null || request.getUsername() == null || request.getUsername().isBlank()) {
             return ResponseEntity.badRequest().body("Username is required");
         }
+        if (request.getName() == null || request.getName().isBlank()
+                || request.getEmail() == null || request.getEmail().isBlank()) {
+            return ResponseEntity.badRequest().body("Name and email are required");
+        }
         if (request.getRole() == null || !ROLES.contains(request.getRole())) {
             return ResponseEntity.badRequest().body("A valid role is required");
         }
@@ -100,17 +116,41 @@ public class StaffController {
                 || request.getStatus().equalsIgnoreCase("inactive"))) {
             return ResponseEntity.badRequest().body("Status must be active or inactive");
         }
-        if (staffRepository.existsByUsernameIgnoreCaseAndStaffIdNot(request.getUsername().trim(), id)) {
+        String username = request.getUsername().trim();
+        String email = request.getEmail().trim();
+        if (staffRepository.existsByUsernameIgnoreCaseAndStaffIdNot(username, id)) {
             return ResponseEntity.badRequest().body("Username is already in use");
         }
+        if (staffRepository.existsByEmailIgnoreCaseAndStaffIdNot(email, id)) {
+            return ResponseEntity.badRequest().body("Email is already in use");
+        }
         return staffRepository.findById(id).map(existing -> {
+            String previousStatus = existing.getStatus();
             existing.setName(request.getName());
-            existing.setUsername(request.getUsername().trim());
+            existing.setUsername(username);
             existing.setRole(request.getRole());
-            existing.setEmail(request.getEmail());
+            existing.setEmail(email);
             existing.setPhoneNumber(request.getPhoneNumber());
             existing.setStatus(request.getStatus().toLowerCase(Locale.ROOT));
-            return ResponseEntity.ok(StaffResponse.from(staffRepository.save(existing)));
+            Staff saved = staffRepository.save(existing);
+            logStatusChange(saved, previousStatus, saved.getStatus());
+            return ResponseEntity.ok(StaffResponse.from(saved));
+        }).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<?> updateStatus(@PathVariable Integer id, @RequestBody StaffStatusRequest request) {
+        if (request == null || request.getStatus() == null
+                || !(request.getStatus().equalsIgnoreCase("active")
+                || request.getStatus().equalsIgnoreCase("inactive"))) {
+            return ResponseEntity.badRequest().body("Status must be active or inactive");
+        }
+        return staffRepository.findById(id).map(staff -> {
+            String previousStatus = staff.getStatus();
+            staff.setStatus(request.getStatus().toLowerCase(Locale.ROOT));
+            Staff saved = staffRepository.save(staff);
+            logStatusChange(saved, previousStatus, saved.getStatus());
+            return ResponseEntity.ok(StaffResponse.from(saved));
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -142,5 +182,14 @@ public class StaffController {
             password.append(PASSWORD_CHARS[secureRandom.nextInt(PASSWORD_CHARS.length)]);
         }
         return password.toString();
+    }
+
+    private void logStatusChange(Staff staff, String previousStatus, String newStatus) {
+        if (!newStatus.equalsIgnoreCase(previousStatus)) {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String actor = authentication == null ? "unknown" : authentication.getName();
+            logger.info("Staff status changed by '{}' for staff '{}' ({} -> {})",
+                    actor, staff.getUsername(), previousStatus, newStatus);
+        }
     }
 }
